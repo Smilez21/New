@@ -8,6 +8,7 @@ import {
   Eye,
   EyeOff,
   FolderLock,
+  FolderOpen,
   Gift,
   KeyRound,
   Lock,
@@ -44,6 +45,7 @@ type PreviewCardProps = {
   description: string;
   accent: string;
   onClick: () => void;
+  isLocked?: boolean;
 };
 
 type PaymentOptionProps = {
@@ -58,23 +60,15 @@ type PaymentOptionProps = {
    CONFIGURATION
 ========================================================= */
 
-/*
-  CHANGE ONLY THIS VALUE TO YOUR TELEGRAM USERNAME.
-
-  Example:
-  https://t.me/yourusername
-*/
-
-const TELEGRAM_PROFILE_URL =
-  "https://t.me/knotty_lillian";
+const TELEGRAM_PROFILE_URL = "https://t.me/knotty_lillian";
 
 /* =========================================================
    LOGIN CREDENTIALS
 ========================================================= */
 
 const LOGIN_CREDENTIALS = {
-  id: "0987654321",
-  password: "lillian.priv20",
+  id: "Vortex_01",
+  password: "Emilia.priv20",
 };
 
 /* =========================================================
@@ -82,9 +76,9 @@ const LOGIN_CREDENTIALS = {
 ========================================================= */
 
 const creator: Creator = {
-  name: "Lillian's K9",
+  name: "Emilia's K9",
   handle: "@Zoey",
-  image: "/lillian.jpg",
+  image: "/em.jpg",
 };
 
 /* =========================================================
@@ -96,9 +90,7 @@ function openTelegramCheckout(
   paymentMethod: Exclude<PaymentMethod, null>,
 ): void {
   const paymentName =
-    paymentMethod === "bitcoin"
-      ? "Bitcoin"
-      : "Apple Gift Card";
+    paymentMethod === "bitcoin" ? "Bitcoin" : "Apple Gift Card";
 
   const message = [
     "Hi, I'd like to unlock a private collection.",
@@ -112,9 +104,7 @@ function openTelegramCheckout(
     "Please send me the payment instructions.",
   ].join("\n");
 
-  const separator = TELEGRAM_PROFILE_URL.includes("?")
-    ? "&"
-    : "?";
+  const separator = TELEGRAM_PROFILE_URL.includes("?") ? "&" : "?";
 
   const telegramUrl =
     `${TELEGRAM_PROFILE_URL}${separator}text=${encodeURIComponent(message)}`;
@@ -182,7 +172,7 @@ function SiteHeader(): ReactNode {
 
         <div>
           <h1 className="text-sm font-bold tracking-[0.16em] text-white">
-            KNOTTY LILLIAN
+            KNOTTY EMILIA
           </h1>
 
           <p className="mt-0.5 text-[8px] font-medium uppercase tracking-[0.28em] text-white/30">
@@ -225,11 +215,11 @@ function SiteFooter(): ReactNode {
 
           <div>
             <p className="text-xs font-semibold tracking-[0.14em] text-white/75">
-              KNOTTY LILLIAN
+              KNOTTY EMILIA
             </p>
 
             <p className="mt-1 text-[9px] uppercase tracking-[0.18em] text-white/25">
-              A private space curated by Lillian
+              A private space curated by Emilia
             </p>
           </div>
         </div>
@@ -277,8 +267,7 @@ function LoginPage(): ReactNode {
 
   const [id, setId] = useState<string>("");
   const [password, setPassword] = useState<string>("");
-  const [showPassword, setShowPassword] =
-    useState<boolean>(false);
+  const [showPassword, setShowPassword] = useState<boolean>(false);
   const [error, setError] = useState<string>("");
 
   const handleSubmit = (
@@ -291,9 +280,7 @@ function LoginPage(): ReactNode {
       password === LOGIN_CREDENTIALS.password;
 
     if (!isValid) {
-      setError(
-        "The ID or password you entered is incorrect.",
-      );
+      setError("The ID or password you entered is incorrect.");
       return;
     }
 
@@ -316,25 +303,24 @@ function LoginPage(): ReactNode {
                   <CreatorAvatar size="large" />
 
                   <div className="absolute -bottom-2 -right-2 flex h-8 w-8 items-center justify-center rounded-full border border-[#050505] bg-white text-black shadow-lg">
-                    <Check
-                      className="h-4 w-4"
-                      strokeWidth={2.5}
-                    />
+                    <Check className="h-4 w-4" strokeWidth={2.5} />
                   </div>
                 </div>
               </div>
 
               <p className="mb-3 text-[10px] font-semibold uppercase tracking-[0.3em] text-white/35">
-                KNOTTY LILLIAN
+                KNOTTY EMILIA
               </p>
 
               <h2 className="text-3xl font-semibold tracking-[-0.04em] sm:text-4xl">
                 Welcome back.
               </h2>
 
+              {/* <p className="mx-auto mt-3 max-w-sm text-sm leading-6 text-white/40">
+                Sign in to continue to your VIP experience.
+              </p> */}
               <p className="mx-auto mt-3 max-w-sm text-sm leading-6 text-white/40">
-                Sign in to continue to your VIP
-                experience.
+                Get access to 500+ zoo contents and livestream.
               </p>
             </div>
 
@@ -376,9 +362,7 @@ function LoginPage(): ReactNode {
                   <div className="relative">
                     <input
                       id="creator-password"
-                      type={
-                        showPassword ? "text" : "password"
-                      }
+                      type={showPassword ? "text" : "password"}
                       autoComplete="current-password"
                       value={password}
                       onChange={(event) => {
@@ -392,15 +376,11 @@ function LoginPage(): ReactNode {
                     <button
                       type="button"
                       onClick={() =>
-                        setShowPassword(
-                          (current) => !current,
-                        )
+                        setShowPassword((current) => !current)
                       }
                       className="absolute right-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-xl text-white/30 transition-colors hover:bg-white/6 hover:text-white/70"
                       aria-label={
-                        showPassword
-                          ? "Hide password"
-                          : "Show password"
+                        showPassword ? "Hide password" : "Show password"
                       }
                     >
                       {showPassword ? (
@@ -450,18 +430,29 @@ function UnlockPage(): ReactNode {
   const [unlockStep, setUnlockStep] = useState<"dob" | "code">("dob");
   const [dateOfBirth, setDateOfBirth] = useState<string>("");
   const [dobError, setDobError] = useState<string>("");
-  const [accessCode, setAccessCode] = useState<string[]>(["", "", "", ""]);
+  const [accessCode, setAccessCode] = useState<string[]>([
+    "",
+    "",
+    "",
+    "",
+  ]);
   const [codeError, setCodeError] = useState<string>("");
   const [isVerified, setIsVerified] = useState<boolean>(false);
+
   const codeInputRefs = useRef<Array<HTMLInputElement | null>>([]);
 
   const calculateAge = (birthDate: string): number => {
     const today = new Date();
     const birth = new Date(`${birthDate}T00:00:00`);
+
     let age = today.getFullYear() - birth.getFullYear();
+
     const monthDifference = today.getMonth() - birth.getMonth();
 
-    if (monthDifference < 0 || (monthDifference === 0 && today.getDate() < birth.getDate())) {
+    if (
+      monthDifference < 0 ||
+      (monthDifference === 0 && today.getDate() < birth.getDate())
+    ) {
       age -= 1;
     }
 
@@ -475,6 +466,7 @@ function UnlockPage(): ReactNode {
     }
 
     const birthDate = new Date(`${dateOfBirth}T00:00:00`);
+
     if (Number.isNaN(birthDate.getTime())) {
       setDobError("Please enter a valid date of birth.");
       return;
@@ -492,13 +484,22 @@ function UnlockPage(): ReactNode {
 
     setDobError("");
     setUnlockStep("code");
-    window.setTimeout(() => codeInputRefs.current[0]?.focus(), 50);
+
+    window.setTimeout(
+      () => codeInputRefs.current[0]?.focus(),
+      50,
+    );
   };
 
-  const handleCodeChange = (index: number, value: string): void => {
+  const handleCodeChange = (
+    index: number,
+    value: string,
+  ): void => {
     const digit = value.replace(/\D/g, "").slice(-1);
     const nextCode = [...accessCode];
+
     nextCode[index] = digit;
+
     setAccessCode(nextCode);
     setCodeError("");
 
@@ -508,6 +509,7 @@ function UnlockPage(): ReactNode {
 
     if (nextCode.every(Boolean)) {
       const enteredCode = nextCode.join("");
+
       if (enteredCode === "2505") {
         setIsVerified(true);
         setCodeError("");
@@ -517,21 +519,37 @@ function UnlockPage(): ReactNode {
     }
   };
 
-  const handleCodeKeyDown = (index: number, event: KeyboardEvent<HTMLInputElement>): void => {
-    if (event.key === "Backspace" && !accessCode[index] && index > 0) {
+  const handleCodeKeyDown = (
+    index: number,
+    event: KeyboardEvent<HTMLInputElement>,
+  ): void => {
+    if (
+      event.key === "Backspace" &&
+      !accessCode[index] &&
+      index > 0
+    ) {
       codeInputRefs.current[index - 1]?.focus();
     }
   };
 
-  const handleCodePaste = (event: ClipboardEvent<HTMLInputElement>): void => {
+  const handleCodePaste = (
+    event: ClipboardEvent<HTMLInputElement>,
+  ): void => {
     event.preventDefault();
-    const pasted = event.clipboardData.getData("text").replace(/\D/g, "").slice(0, 4);
+
+    const pasted = event.clipboardData
+      .getData("text")
+      .replace(/\D/g, "")
+      .slice(0, 4);
+
     if (!pasted) return;
 
     const nextCode = ["", "", "", ""];
+
     pasted.split("").forEach((digit, index) => {
       nextCode[index] = digit;
     });
+
     setAccessCode(nextCode);
     setCodeError("");
 
@@ -550,12 +568,16 @@ function UnlockPage(): ReactNode {
   const [selectedCard, setSelectedCard] =
     useState<PreviewCardProps | null>(null);
 
+  // const [showPlusNotice, setShowPlusNotice] =
+  //   useState<boolean>(false);
+
+  const [freeCardModal, setFreeCardModal] =
+  useState<"age-warning" | "country-restriction" | null>(null);
+
   const [selectedPayment, setSelectedPayment] =
     useState<PaymentMethod>(null);
 
-  const openCheckout = (
-    card: PreviewCardProps,
-  ): void => {
+  const openCheckout = (card: PreviewCardProps): void => {
     setSelectedCard(card);
     setSelectedPayment(null);
   };
@@ -574,15 +596,30 @@ function UnlockPage(): ReactNode {
 
     setSelectedPayment(paymentMethod);
 
-    openTelegramCheckout(
-      selectedCard,
-      paymentMethod,
-    );
+    openTelegramCheckout(selectedCard, paymentMethod);
   };
 
+  /* =========================================================
+     COLLECTION CARDS
+  ========================================================= */
+
+  // Free card is first. Locked cards follow it.
   const cards: PreviewCardProps[] = [
     {
       number: "01",
+      title: "18+ Preview",
+      category: "Open preview",
+      videoCount: "Preview access",
+      price: "Free",
+      description:
+        "Access unlimited pleasure with my private collections, WELCOME.",
+      accent:
+        "from-rose-500/[0.14] via-pink-500/[0.06] to-transparent",
+      isLocked: false,
+      onClick: () => undefined,
+    },
+    {
+      number: "02",
       title: "Exclusive Sets",
       category: "Premium Collection",
       videoCount: "50+ Videos",
@@ -594,7 +631,7 @@ function UnlockPage(): ReactNode {
       onClick: () => undefined,
     },
     {
-      number: "02",
+      number: "03",
       title: "Private Updates",
       category: "Members Archive",
       videoCount: "75+ Videos",
@@ -606,7 +643,7 @@ function UnlockPage(): ReactNode {
       onClick: () => undefined,
     },
     {
-      number: "03",
+      number: "04",
       title: "Premium Drops",
       category: "New Release",
       videoCount: "100+ Videos",
@@ -619,84 +656,163 @@ function UnlockPage(): ReactNode {
     },
   ];
 
-  const cardsWithHandlers: PreviewCardProps[] =
-    cards.map((card) => ({
-      ...card,
-      onClick: () => openCheckout(card),
-    }));
+  const cardsWithHandlers: PreviewCardProps[] = cards.map((card) => ({
+    ...card,
+    onClick: () => {
+      // if (card.isLocked === false) {
+      //   setShowPlusNotice(true);
+      //   return;
+      // }
+      if (card.isLocked === false) {
+  setFreeCardModal("age-warning");
+  return;
+}
+
+      openCheckout(card);
+    },
+  }));
 
   return (
     <main className="relative min-h-screen overflow-hidden bg-[#050505] text-white">
       <Background />
+
       {!isVerified ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/80 p-4 backdrop-blur-xl sm:p-6">
           <div className="relative w-full max-w-lg overflow-hidden rounded-[30px] border border-white/10 bg-[#0b0b0b] shadow-[0_40px_140px_rgba(0,0,0,0.7)]">
             <div className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-fuchsia-500/10 blur-[90px]" />
+
             <div className="pointer-events-none absolute -bottom-24 -left-24 h-56 w-56 rounded-full bg-violet-500/8 blur-[80px]" />
 
             <div className="relative p-6 sm:p-8">
               {unlockStep === "dob" ? (
                 <>
                   <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-white/5.5">
-                    <span className="text-2xl" aria-hidden="true">🔞</span>
+                    <span className="text-2xl" aria-hidden="true">
+                      🔞
+                    </span>
                   </div>
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-white/35">Age verification</p>
-                  <h2 className="mt-2 text-2xl font-semibold tracking-[-0.045em] text-white sm:text-3xl">Unlock link with your date of birth</h2>
-                  <p className="mt-4 text-sm leading-6 text-white/45">18+ access required this section contains age-restricted content intended exclusively for adults aged18 and over. A secure password is required to verify authorized access and help protect the privacy of the content and its members, Please keep your password private and do not share with anyone.</p>
+
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-white/35">
+                    Age verification
+                  </p>
+
+                  <h2 className="mt-2 text-2xl font-semibold tracking-[-0.045em] text-white sm:text-3xl">
+                    Unlock link with your date of birth
+                  </h2>
+
+                  <p className="mt-4 text-sm leading-6 text-white/45">
+                    18+ access required this section contains
+                    age-restricted content intended exclusively
+                    for adults aged18 and over. A secure password
+                    is required to verify authorized access and
+                    help protect the privacy of the content and
+                    its members, Please keep your password
+                    private and do not share with anyone.
+                  </p>
 
                   <div className="mt-7">
-                    <label htmlFor="date-of-birth" className="mb-2 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-white/40">
-                      <CalendarDays className="h-3.5 w-3.5" /> Date of birth
+                    <label
+                      htmlFor="date-of-birth"
+                      className="mb-2 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-white/40"
+                    >
+                      <CalendarDays className="h-3.5 w-3.5" />
+                      Date of birth
                     </label>
+
                     <input
                       id="date-of-birth"
                       type="date"
                       max={new Date().toISOString().split("T")[0]}
                       value={dateOfBirth}
-                      onChange={(event) => { setDateOfBirth(event.target.value); setDobError(""); }}
+                      onChange={(event) => {
+                        setDateOfBirth(event.target.value);
+                        setDobError("");
+                      }}
                       className="h-14 w-full rounded-2xl border border-white/10 bg-black/25 px-4 text-sm text-white outline-none transition-all scheme-dark focus:border-white/25 focus:bg-white/4.5"
                     />
-                    {dobError ? <p className="mt-3 rounded-xl border border-red-400/10 bg-red-400/5 px-3.5 py-3 text-xs leading-5 text-red-200/75">{dobError}</p> : null}
+
+                    {dobError ? (
+                      <p className="mt-3 rounded-xl border border-red-400/10 bg-red-400/5 px-3.5 py-3 text-xs leading-5 text-red-200/75">
+                        {dobError}
+                      </p>
+                    ) : null}
                   </div>
 
-                  <button type="button" onClick={handleDobContinue} disabled={!dateOfBirth} className="group mt-6 flex h-14 w-full items-center justify-center gap-3 rounded-2xl bg-white px-5 text-sm font-semibold text-black transition-all duration-300 hover:bg-white/90 active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-white/10 disabled:text-white/25">
-                    Continue <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+                  <button
+                    type="button"
+                    onClick={handleDobContinue}
+                    disabled={!dateOfBirth}
+                    className="group mt-6 flex h-14 w-full items-center justify-center gap-3 rounded-2xl bg-white px-5 text-sm font-semibold text-black transition-all duration-300 hover:bg-white/90 active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-white/10 disabled:text-white/25"
+                  >
+                    Continue
+
+                    <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
                   </button>
                 </>
               ) : (
                 <>
-                  <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-white/5.5"><KeyRound className="h-6 w-6 text-white/80" strokeWidth={1.7} /></div>
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-white/35">Access verification</p>
-                  <h2 className="mt-2 text-2xl font-semibold tracking-[-0.045em] text-white sm:text-3xl">Unlock link with a code</h2>
-                  <p className="mt-4 text-sm leading-6 text-white/45">Kindly provide access code</p>
+                  <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-white/5.5">
+                    <KeyRound
+                      className="h-6 w-6 text-white/80"
+                      strokeWidth={1.7}
+                    />
+                  </div>
+
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-white/35">
+                    Access verification
+                  </p>
+
+                  <h2 className="mt-2 text-2xl font-semibold tracking-[-0.045em] text-white sm:text-3xl">
+                    Unlock link with a code
+                  </h2>
+
+                  <p className="mt-4 text-sm leading-6 text-white/45">
+                    Kindly provide access code
+                  </p>
 
                   <div className="mt-7 flex justify-center gap-2.5 sm:gap-3">
                     {accessCode.map((digit, index) => (
                       <input
                         key={index}
-                        ref={(element) => { codeInputRefs.current[index] = element; }}
+                        ref={(element) => {
+                          codeInputRefs.current[index] = element;
+                        }}
                         type="text"
                         inputMode="numeric"
-                        autoComplete={index === 0 ? "one-time-code" : "off"}
+                        autoComplete={
+                          index === 0 ? "one-time-code" : "off"
+                        }
                         maxLength={1}
                         value={digit}
-                        onChange={(event) => handleCodeChange(index, event.target.value)}
-                        onKeyDown={(event) => handleCodeKeyDown(index, event)}
+                        onChange={(event) =>
+                          handleCodeChange(index, event.target.value)
+                        }
+                        onKeyDown={(event) =>
+                          handleCodeKeyDown(index, event)
+                        }
                         onPaste={handleCodePaste}
                         aria-label={`Access code digit ${index + 1}`}
                         className="h-16 w-14 rounded-2xl border border-white/10 bg-black/25 text-center text-2xl font-semibold text-white outline-none transition-all focus:border-white/30 focus:bg-white/4.5 focus:ring-4 focus:ring-white/[0.035] sm:h-17 sm:w-15.5"
                       />
                     ))}
                   </div>
-                  {codeError ? <p className="mt-4 rounded-xl border border-red-400/10 bg-red-400/5 px-3.5 py-3 text-center text-xs leading-5 text-red-200/75">{codeError}</p> : null}
-                  <div className="mt-7 flex items-center justify-center gap-2 text-[10px] font-medium uppercase tracking-[0.17em] text-white/25"><Lock className="h-3.5 w-3.5" /> Protected access</div>
+
+                  {codeError ? (
+                    <p className="mt-4 rounded-xl border border-red-400/10 bg-red-400/5 px-3.5 py-3 text-center text-xs leading-5 text-red-200/75">
+                      {codeError}
+                    </p>
+                  ) : null}
+
+                  <div className="mt-7 flex items-center justify-center gap-2 text-[10px] font-medium uppercase tracking-[0.17em] text-white/25">
+                    <Lock className="h-3.5 w-3.5" />
+                    Protected access
+                  </div>
                 </>
               )}
             </div>
           </div>
         </div>
       ) : null}
-
 
       <div className="mx-auto flex min-h-screen w-full max-w-7xl flex-col px-5 py-6 sm:px-8 lg:px-10">
         <SiteHeader />
@@ -743,7 +859,10 @@ function UnlockPage(): ReactNode {
             COLLECTIONS
         ===================================================== */}
 
-        <section className="mx-auto w-full max-w-6xl pb-20">
+        <section
+          id="collections"
+          className="mx-auto w-full max-w-6xl pb-20"
+        >
           <div className="mb-5 flex items-end justify-between">
             <div>
               <p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-white/30">
@@ -772,6 +891,7 @@ function UnlockPage(): ReactNode {
                 price={card.price}
                 description={card.description}
                 accent={card.accent}
+                isLocked={card.isLocked}
                 onClick={card.onClick}
               />
             ))}
@@ -780,6 +900,130 @@ function UnlockPage(): ReactNode {
 
         <SiteFooter />
       </div>
+
+      {/* =====================================================
+          PLUS-ONLY CONTENT NOTICE
+      ===================================================== */}
+
+     {/* =====================================================
+    FREE CARD AGE WARNING AND COUNTRY RESTRICTION MODALS
+===================================================== */}
+
+{freeCardModal && (
+  <div
+    className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/80 p-4 backdrop-blur-xl sm:p-6"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="free-card-modal-title"
+    onClick={() => setFreeCardModal(null)}
+  >
+    <div
+      className="relative w-full max-w-md overflow-hidden rounded-[30px] border border-white/10 bg-[#0b0b0b] shadow-[0_40px_140px_rgba(0,0,0,0.7)]"
+      onClick={(event) => event.stopPropagation()}
+    >
+      <div className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-rose-500/10 blur-[90px]" />
+
+      <div className="relative p-6 text-center sm:p-8">
+
+        {freeCardModal === "age-warning" ? (
+          <>
+            <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-[26px] border border-rose-400/20 bg-rose-400/10">
+              <span className="text-5xl" role="img" aria-label="18 plus">
+                🔞
+              </span>
+            </div>
+
+            <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-rose-200/60">
+              Adults only
+            </p>
+
+            <h3
+              id="free-card-modal-title"
+              className="mt-2 text-2xl font-semibold tracking-[-0.045em] text-white"
+            >
+              Are you sure you want to continue?
+            </h3>
+
+            <p className="mt-4 text-sm leading-6 text-white/50">
+              This content is rated 18+ and is intended exclusively
+              for adults aged 18 and over. Please proceed only if
+              you meet the age requirement.
+            </p>
+
+            <button
+              type="button"
+              onClick={() => setFreeCardModal("country-restriction")}
+              className="group mt-7 flex h-14 w-full items-center justify-center gap-3 rounded-2xl bg-white px-5 text-sm font-semibold text-black transition-all duration-300 hover:bg-white/90 active:scale-[0.99]"
+            >
+              Proceed
+              <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setFreeCardModal(null)}
+              className="mt-3 h-11 w-full rounded-2xl border border-white/10 text-xs font-medium text-white/45 transition-colors hover:bg-white/5 hover:text-white/75"
+            >
+              Cancel
+            </button>
+          </>
+        ) : (
+          <>
+            <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-[26px] border border-amber-400/20 bg-amber-400/10">
+              <span className="text-4xl" role="img" aria-label="Warning">
+                ⚠️
+              </span>
+            </div>
+
+            <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-amber-200/60">
+              Server access notice
+            </p>
+
+            <h3
+              id="free-card-modal-title"
+              className="mt-2 text-2xl font-semibold tracking-[-0.045em] text-white"
+            >
+              Whoops! Seems like your country has restrictions.
+            </h3>
+
+            <p className="mt-4 text-sm leading-6 text-white/50">
+              It seems your country has restrictions on this
+              server. Kindly switch to the other option to gain
+              access to a better server.
+            </p>
+
+            <button
+              type="button"
+              onClick={() => {
+                setFreeCardModal(null);
+
+                document
+                  .getElementById("collections")
+                  ?.scrollIntoView({
+                    behavior: "smooth",
+                    block: "start",
+                  });
+              }}
+              className="group mt-7 flex h-14 w-full items-center justify-center gap-3 rounded-2xl bg-white px-5 text-sm font-semibold text-black transition-all duration-300 hover:bg-white/90 active:scale-[0.99]"
+            >
+              View other options
+              <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setFreeCardModal(null)}
+              className="mt-3 h-11 w-full rounded-2xl border border-white/10 text-xs font-medium text-white/45 transition-colors hover:bg-white/5 hover:text-white/75"
+            >
+              Close
+            </button>
+          </>
+        )}
+
+      </div>
+    </div>
+  </div>
+)}
 
       {/* =====================================================
           CHECKOUT MODAL
@@ -795,9 +1039,7 @@ function UnlockPage(): ReactNode {
         >
           <div
             className="relative my-auto w-full max-w-lg overflow-hidden rounded-[30px] border border-white/10 bg-[#0b0b0b] shadow-[0_40px_140px_rgba(0,0,0,0.65)]"
-            onClick={(event) =>
-              event.stopPropagation()
-            }
+            onClick={(event) => event.stopPropagation()}
           >
             {/* Modal glow */}
             <div className="pointer-events-none absolute -right-24 -top-24 h-56 w-56 rounded-full bg-fuchsia-500/8 blur-[80px]" />
@@ -822,8 +1064,7 @@ function UnlockPage(): ReactNode {
                   </h3>
 
                   <p className="mt-2 text-sm leading-6 text-white/40">
-                    {selectedCard.category} ·{" "}
-                    {selectedCard.videoCount}
+                    {selectedCard.category} · {selectedCard.videoCount}
                   </p>
                 </div>
 
@@ -877,9 +1118,7 @@ function UnlockPage(): ReactNode {
                     icon={<Bitcoin className="h-5 w-5" />}
                     title="Bitcoin"
                     description="Continue securely through Telegram"
-                    selected={
-                      selectedPayment === "bitcoin"
-                    }
+                    selected={selectedPayment === "bitcoin"}
                     onClick={() =>
                       handlePaymentSelection("bitcoin")
                     }
@@ -889,9 +1128,7 @@ function UnlockPage(): ReactNode {
                     icon={<Gift className="h-5 w-5" />}
                     title="Apple Gift Card"
                     description="Continue securely through Telegram"
-                    selected={
-                      selectedPayment === "giftcard"
-                    }
+                    selected={selectedPayment === "giftcard"}
                     onClick={() =>
                       handlePaymentSelection("giftcard")
                     }
@@ -930,6 +1167,7 @@ function PreviewCard({
   price,
   description,
   accent,
+  isLocked = true,
   onClick,
 }: PreviewCardProps): ReactNode {
   return (
@@ -952,10 +1190,17 @@ function PreviewCard({
           <div className="flex items-center gap-3">
             {/* Folder icon */}
             <div className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.07] shadow-inner shadow-white/5 transition-transform duration-500 group-hover:scale-105">
-              <FolderLock
-                className="h-6 w-6 text-white/80"
-                strokeWidth={1.6}
-              />
+              {isLocked ? (
+                <FolderLock
+                  className="h-6 w-6 text-white/80"
+                  strokeWidth={1.6}
+                />
+              ) : (
+                <FolderOpen
+                  className="h-6 w-6 text-white/80"
+                  strokeWidth={1.6}
+                />
+              )}
 
               {/* Play indicator */}
               <div className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full border border-black/60 bg-[#151515]">
@@ -977,9 +1222,22 @@ function PreviewCard({
             </div>
           </div>
 
-          {/* Locked badge */}
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/10 bg-black/20 text-white/50 backdrop-blur-md transition-all duration-300 group-hover:border-white/20 group-hover:text-white">
-            <Lock className="h-4 w-4" />
+          {/* Access status */}
+          <div
+            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border backdrop-blur-md transition-all duration-300 ${
+              isLocked
+                ? "border-white/10 bg-black/20 text-white/50 group-hover:border-white/20 group-hover:text-white"
+                : "border-emerald-400/20 bg-emerald-400/10 text-emerald-300"
+            }`}
+            aria-label={
+              isLocked ? "Locked collection" : "Open preview"
+            }
+          >
+            {isLocked ? (
+              <Lock className="h-4 w-4" />
+            ) : (
+              <Check className="h-4 w-4" />
+            )}
           </div>
         </div>
       </div>
@@ -1026,7 +1284,7 @@ function PreviewCard({
             <ShieldCheck className="h-4 w-4 text-white/45" />
 
             <span className="text-xs font-medium text-white/45">
-              Members only
+              {isLocked ? "Members only" : "Open preview"}
             </span>
           </div>
         </div>
@@ -1034,7 +1292,7 @@ function PreviewCard({
         {/* Bottom CTA */}
         <div className="mt-7 flex items-center justify-between border-t border-white/8 pt-5">
           <span className="text-xs font-medium text-white/30 transition-colors duration-300 group-hover:text-white/65">
-            Unlock collection
+            {isLocked ? "Unlock collection" : "18+"}
           </span>
 
           <span className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/4.5 transition-all duration-300 group-hover:border-white/20 group-hover:bg-white/10">
